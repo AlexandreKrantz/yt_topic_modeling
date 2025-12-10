@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer, ENGLISH_STOP_WORDS
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer, ENGLISH_STOP_WORDS
 from sklearn.decomposition import LatentDirichletAllocation
 import numpy as np
 import os
@@ -52,12 +52,22 @@ def main():
     # Combine default 'english' stop words with custom ones from config
     all_stop_words = list(ENGLISH_STOP_WORDS) + config.CUSTOM_STOP_WORDS
 
-    # Use MAX_DF and MIN_DF from config
-    tf_vectorizer = CountVectorizer(
-        max_df=config.MAX_DF, 
-        min_df=config.MIN_DF, 
-        stop_words=all_stop_words
-    )
+    # Select Vectorizer based on config
+    if config.USE_TFIDF:
+        print("Using TfidfVectorizer...")
+        tf_vectorizer = TfidfVectorizer(
+            max_df=config.MAX_DF, 
+            min_df=config.MIN_DF, 
+            stop_words=all_stop_words
+        )
+    else:
+        print("Using CountVectorizer...")
+        tf_vectorizer = CountVectorizer(
+            max_df=config.MAX_DF, 
+            min_df=config.MIN_DF, 
+            stop_words=all_stop_words
+        )
+        
     dtm = tf_vectorizer.fit_transform(df['processed_text'])
     
     print(f"Running LDA with {config.N_TOPICS} topics...")

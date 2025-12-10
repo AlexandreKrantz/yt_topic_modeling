@@ -26,8 +26,13 @@ N_TOPICS = 3
 OPTIMAL_K_RANGE = (2, 16) # Test K from 2 to 15
 
 # =============================================================================
-# TEXT PROCESSING SETTINGS (CountVectorizer)
+# TEXT PROCESSING SETTINGS (CountVectorizer / TfidfVectorizer)
 # =============================================================================
+
+# Use TF-IDF?
+# - True: Use TfidfVectorizer (Downweights common words, emphasizes unique ones).
+# - False: Use CountVectorizer (Raw counts).
+USE_TFIDF = False
 
 # max_df (Float 0.0-1.0 or Int): "Maximum Document Frequency"
 # - If 0.95: Ignore words that appear in more than 95% of the videos.
@@ -46,3 +51,4 @@ CUSTOM_STOP_WORDS = [
     'really', 'dont', 'um', 'im', 'going', 'actually', 'theres', 'mean', 
     'quote', 'end', 'story', 'people', 'year', 'years', 'video'
 ]
+
