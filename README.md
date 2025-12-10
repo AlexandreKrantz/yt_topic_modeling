@@ -25,6 +25,24 @@ pip install pandas yt-dlp google-generativeai scikit-learn bertopic numpy pyarro
 
 *Note: `pyarrow` is required for reading/writing Parquet files.*
 
+
+## Topic Modeling Methodology
+
+### Latent Dirichlet Allocation (LDA)
+We use LDA to discover latent topics in the video transcripts.
+- **Input**: Raw text transcripts.
+- **Preprocessing**: Removal of stop words (standard English + custom list), tokenization.
+- **Output**: A distribution of topics for each video and a distribution of words for each topic.
+
+### Determining the Optimal Number of Topics
+To find the "best" number of topics ($K$), we use the **Elbow Method** with **Log-Likelihood**:
+1.  **Metric**: Log-Likelihood measures how well the model fits the data. Higher scores are better.
+2.  **Process**: We train the model multiple times with different values of $K$ (e.g., 2 to 15).
+3.  **Selection**: We plot the Log-Likelihood scores against $K$.
+    - **Too Few Topics**: Low score (model is too simple).
+    - **Too Many Topics**: High score but diminishing returns (overfitting).
+    - **Optimal $K$**: The point where the curve starts to flatten out (the "elbow"). This represents the best balance between model fit and interpretability.
+
 ## Setup
 
 ### API Key Configuration
