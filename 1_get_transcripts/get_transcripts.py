@@ -10,14 +10,16 @@ from private import GEMINI_API_KEY
 
 # --- CONFIGURATION ---
 INPUT_CSV = "video_list_enhanced.csv"
-OUTPUT_CSV = "video_transcripts.csv"
+OUTPUT_FILE = "video_transcripts.parquet"
 MAX_WORKERS = 10 # Reduced to avoid YouTube rate limits
 
 # Configure Gemini
 genai.configure(api_key=GEMINI_API_KEY)
 
 # Lock for thread-safe file writing
-csv_lock = threading.Lock()
+# Note: Parquet writing is not as thread-safe/append-friendly as CSV in simple append modes,
+# so we will continue to write the whole dataframe.
+file_lock = threading.Lock()
 
 def download_audio(video_url, output_path):
     """Downloads audio from a YouTube video as MP3."""
@@ -109,10 +111,10 @@ def process_video(index, row, df, temp_dir):
         # Get transcript
         transcript = get_transcript(downloaded_file)
         if transcript:
-            with csv_lock:
+            with file_lock:
                 df.at[index, 'transcript'] = transcript
                 # Save periodically (thread-safe)
-                df.to_csv(OUTPUT_CSV, index=False)
+                df.to_parquet(OUTPUT_FILE, index=False)
             print(f"Transcript obtained and saved for {video_id}")
         else:
             print(f"Failed to get transcript for {video_id}")
@@ -125,9 +127,9 @@ def main():
         return
 
     # Resume from output file if it exists, otherwise start from input
-    if os.path.exists(OUTPUT_CSV):
-        print(f"Found existing {OUTPUT_CSV}. Resuming from there...")
-        df = pd.read_csv(OUTPUT_CSV)
+    if os.path.exists(OUTPUT_FILE):
+        print(f"Found existing {OUTPUT_FILE}. Resuming from there...")
+        df = pd.read_parquet(OUTPUT_FILE)
     elif os.path.exists(INPUT_CSV):
         print(f"Starting fresh from {INPUT_CSV}...")
         df = pd.read_csv(INPUT_CSV)
@@ -151,7 +153,7 @@ def main():
             # Wait for all tasks to complete
             concurrent.futures.wait(futures)
 
-    print(f"Done! All transcripts saved to {OUTPUT_CSV}")
+    print(f"Done! All transcripts saved to {OUTPUT_FILE}")
 
 if __name__ == "__main__":
     main()
