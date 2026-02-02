@@ -49,6 +49,6 @@ MIN_DF = 2
 CUSTOM_STOP_WORDS = [
     'like', 'think', 'know', 'just', 'thats', 'right', 'uh', 'yeah', 
     'really', 'dont', 'um', 'im', 'going', 'actually', 'theres', 'mean', 
-    'quote', 'end', 'story', 'people', 'year', 'years', 'video'
+    'video', 'thing', 'theyre', 'say'
 ]
 
